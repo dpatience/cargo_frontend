@@ -5,7 +5,7 @@ import { ClientShell } from "@/apps/client/ClientShell";
 import { ApiError } from "@/packages/api/client";
 import { authApi, notificationPreferencesQuery, notificationsApi } from "@/packages/api/services";
 import { useI18n } from "@/packages/i18n";
-import { OtpSignIn, useToken } from "@/packages/ui/auth";
+import { PhoneSignIn, useToken } from "@/packages/ui/auth";
 import { Button, Card, ErrorState, LanguageSwitcher, Skeleton } from "@/packages/ui";
 
 export const Route = createFileRoute("/account")({
@@ -124,7 +124,7 @@ function Account() {
         ) : !ready || restoring ? null : token ? (
           <Profile onSignOut={clear} />
         ) : (
-          <OtpSignIn area="client" onDone={save} />
+          <PhoneSignIn area="client" onDone={save} />
         )}
       </div>
     </ClientShell>

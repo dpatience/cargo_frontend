@@ -44,8 +44,8 @@ export function useToken(area: AppArea) {
   };
 }
 
-/** Phone + OTP sign-in (client & driver). */
-export function OtpSignIn({
+/** Phone sign-in (no verification required). */
+export function PhoneSignIn({
   area,
   onDone,
   title,
@@ -56,97 +56,39 @@ export function OtpSignIn({
 }) {
   const { t } = useI18n();
   const [phone, setPhone] = useState("+250");
-  const [code, setCode] = useState("");
-  const [reqId, setReqId] = useState<string | null>(null);
-  const [deliveryUnconfirmed, setDeliveryUnconfirmed] = useState(false);
-  const req = useMutation({
-    mutationFn: () => authApi.requestOtp(area, phone),
-    onSuccess: (r) => {
-      setReqId(r.requestId);
-      setDeliveryUnconfirmed(false);
-    },
-    onError: (error: unknown) => {
-      if (
-        error instanceof ApiError &&
-        error.details !== null &&
-        typeof error.details === "object" &&
-        "deliveryUnconfirmed" in error.details &&
-        error.details.deliveryUnconfirmed === true &&
-        "requestId" in error.details &&
-        typeof error.details.requestId === "string"
-      ) {
-        setReqId(error.details.requestId);
-        setDeliveryUnconfirmed(true);
-      }
-    },
-  });
-  const ver = useMutation({
-    mutationFn: () => authApi.verifyOtp(area, reqId!, code),
+  const login = useMutation({
+    mutationFn: () => authApi.loginPhone(area, phone),
     onSuccess: onDone,
   });
-  const err = ver.error ?? (deliveryUnconfirmed ? null : req.error);
   return (
     <Card className="mx-auto w-full max-w-sm space-y-4">
       {title && <h2 className="text-xl font-bold">{title}</h2>}
-      {!reqId ? (
-        <form
-          className="space-y-4"
-          onSubmit={(e) => {
-            e.preventDefault();
-            req.mutate();
-          }}
-        >
-          <Field label={t("common.phone")}>
-            <Input
-              type="tel"
-              inputMode="tel"
-              autoComplete="tel"
-              value={phone}
-              onChange={(e) => setPhone(e.target.value)}
-              required
-            />
-          </Field>
-          <Button block loading={req.isPending}>
-            {t("common.sendCode")}
-          </Button>
-        </form>
-      ) : (
-        <form
-          className="space-y-4"
-          onSubmit={(e) => {
-            e.preventDefault();
-            ver.mutate();
-          }}
-        >
-          <Field label={t("common.code")}>
-            <Input
-              inputMode="numeric"
-              autoComplete="one-time-code"
-              value={code}
-              onChange={(e) => setCode(e.target.value)}
-              required
-            />
-          </Field>
-          <Button block loading={ver.isPending}>
-            {t("common.verify")}
-          </Button>
-        </form>
-      )}
-      {reqId &&
-        (deliveryUnconfirmed ? (
-          <p role="status" className="text-sm text-muted-foreground">
-            {t("auth.deliveryUnconfirmed")}
-          </p>
+      <form
+        className="space-y-4"
+        onSubmit={(e) => {
+          e.preventDefault();
+          login.mutate();
+        }}
+      >
+        <Field label={t("common.phone")}>
+          <Input
+            type="tel"
+            inputMode="tel"
+            autoComplete="tel"
+            value={phone}
+            onChange={(e) => setPhone(e.target.value)}
+            required
+          />
+        </Field>
+        <Button block loading={login.isPending}>
+          Continue
+        </Button>
+      </form>
+      {login.error != null &&
+        (login.error instanceof ApiError && login.error.kind === "unconfigured" ? (
+          <ErrorState error={login.error} />
         ) : (
-          <p role="status" className="text-sm text-success">
-            {t("auth.codeSent")}
-          </p>
-        ))}
-      {err != null &&
-        (err instanceof ApiError && err.kind === "unconfigured" ? (
-          <ErrorState error={err} />
-        ) : (
-          <p className="text-sm text-destructive">{(err as Error).message}</p>
+          <p className="text-sm text-destructive">{(login.error as Error).message}</p>
         ))}
     </Card>
   );
@@ -215,7 +157,7 @@ export function AuthGate({
 }: {
   area: AppArea;
   children: (clear: () => Promise<void>) => ReactNode;
-  signIn: "otp" | "password";
+  signIn: "phone" | "password";
   label: string;
 }) {
   const { token, ready, save, clear } = useToken(area);
@@ -279,8 +221,8 @@ export function AuthGate({
     return (
       <div className="flex min-h-screen flex-col items-center justify-center gap-6 bg-glow px-4">
         <Logo suffix={label} />
-        {signIn === "otp" ? (
-          <OtpSignIn area={area} onDone={save} />
+        {signIn === "phone" ? (
+          <PhoneSignIn area={area} onDone={save} />
         ) : (
           <PasswordSignIn area={area} onDone={save} />
         )}

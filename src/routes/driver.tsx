@@ -40,7 +40,7 @@ function LocationToggle() {
 
 function DriverLayout() {
   return (
-    <AuthGate area="driver" signIn="otp" label="Driver">
+    <AuthGate area="driver" signIn="phone" label="Driver">
       {(signOut) => (
         <div className="min-h-screen">
           <OfflineBanner />

@@ -27,7 +27,7 @@ import {
 } from "@/packages/api/services";
 import type { CargoPoint, Location, Quote, QuoteOption, Shipment } from "@/packages/types";
 import { formatRWF, useI18n } from "@/packages/i18n";
-import { OtpSignIn, useToken } from "@/packages/ui/auth";
+import { PhoneSignIn, useToken } from "@/packages/ui/auth";
 import { Button, buttonVariants, Card, ErrorState, Field, Input, StatusPill } from "@/packages/ui";
 import { cn } from "@/lib/utils";
 import { zodValidator } from "@tanstack/zod-adapter";
@@ -676,7 +676,7 @@ function Send() {
                     <p className="mb-2 text-sm text-muted-foreground">
                       {t("send.signInForRecipientPin")}
                     </p>
-                    {auth.ready && <OtpSignIn area="client" onDone={auth.save} />}
+                    {auth.ready && <PhoneSignIn area="client" onDone={auth.save} />}
                   </div>
                 )}
               </div>
@@ -1186,7 +1186,7 @@ function Send() {
             ) : (
               <>
                 <p className="text-sm text-muted-foreground">{t("state.signInNeeded")}</p>
-                <OtpSignIn area="client" onDone={auth.save} />
+                <PhoneSignIn area="client" onDone={auth.save} />
               </>
             )}
           </div>

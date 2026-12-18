@@ -15,7 +15,7 @@ export const Route = createFileRoute("/cargo-point-operator")({
 
 function CargoPointOperatorLayout() {
   return (
-    <AuthGate area="cargo_point_operator" signIn="otp" label="Cargo-point operator">
+    <AuthGate area="cargo_point_operator" signIn="phone" label="Cargo-point operator">
       {(signOut) => (
         <div className="mx-auto min-h-screen max-w-2xl px-4 py-5">
           <header className="mb-6 flex items-center justify-between">

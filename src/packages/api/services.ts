@@ -28,12 +28,10 @@ import {
 
 // ---------- Auth ----------
 export const authApi = {
-  requestOtp: (area: AppArea, phone: string) =>
-    apiRequest("/auth/otp/request", OtpRequested, { method: "POST", body: { phone, app: area } }),
-  verifyOtp: (area: AppArea, requestId: string, code: string) =>
-    apiRequest("/auth/otp/verify", Session, {
+  loginPhone: (area: AppArea, phone: string) =>
+    apiRequest("/auth/phone/login", Session, {
       method: "POST",
-      body: { requestId, code, app: area },
+      body: { phone, app: area },
       credentials: "include",
     }),
   login: (area: AppArea, email: string, password: string) =>

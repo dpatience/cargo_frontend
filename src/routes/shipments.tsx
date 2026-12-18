@@ -3,7 +3,7 @@ import { useQuery } from "@tanstack/react-query";
 import { ClientShell } from "@/apps/client/ClientShell";
 import { myShipmentsQuery } from "@/packages/api/services";
 import { formatDate, useI18n } from "@/packages/i18n";
-import { OtpSignIn, useToken } from "@/packages/ui/auth";
+import { PhoneSignIn, useToken } from "@/packages/ui/auth";
 import {
   buttonVariants,
   Card,
@@ -82,7 +82,7 @@ function Shipments() {
       ) : (
         <>
           <p className="mb-4 text-muted-foreground">{t("state.signInNeeded")}</p>
-          <OtpSignIn area="client" onDone={save} />
+          <PhoneSignIn area="client" onDone={save} />
         </>
       )}
     </ClientShell>
